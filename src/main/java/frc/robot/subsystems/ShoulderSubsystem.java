@@ -49,8 +49,10 @@ public class ShoulderSubsystem extends SubsystemBase{
   * if outside of bounds, it'll just set at max or min depending on how off target is*/
 
 public void setShoulderTargetAngleRot(double targetDegrees) {
+    /** get target degrees, clamp within voltage limits */
     double targetDegClamped = Math.max(Constants.ShoulderPivotConstants.MIN_ANGLE,
     Math.min(Constants.ShoulderPivotConstants.MAX_ANGLE, targetDegrees));
+    /** convert degrees to motor rotations */
     double targetRot = targetDegClamped / 360.0;
     mShoulderPivot.setControl(mrequest.withPosition(targetRot));
   }
