@@ -39,7 +39,7 @@ public class ShoulderSubsystem extends SubsystemBase{
         mShoulderPivot.getConfigurator().apply(ShoulderConfiguration);
 
         mPidController.setTolerance(Constants.ShoulderPivotConstants.ANGLE_TOLERANCE);
-        mPidController.reset(returnShoulderAngle());}
+        mPidController.reset(getShoulderAngleRot());}
 
 
  /** set the target angle, make sure its within limits so it's within bounds of max/min angle
@@ -51,7 +51,7 @@ public void setShoulderTargetAngleDegrees(double targetDegrees) {
     Math.min(Constants.ShoulderPivotConstants.MAX_ANGLE, targetRad));
   }
 
-public double returnShoulderAngle() {
+public double getShoulderAngleRot() {
     /** get the current rotations, convert to angle, then convert to radians */
     double currentrotations = mShoulderPivot.getPosition().getValueAsDouble();
     double currentangle =  currentrotations/Constants.ShoulderPivotConstants.ROTATION_PER_ANGLE;
@@ -62,10 +62,6 @@ public TalonFX returnShoulder()
 
 public boolean atTargetAngle() {
     return mPidController.atGoal();}
-
-private double clampVoltage (double volts, double maxVolts) {
-    return Math.max(-maxVolts, Math.min(volts, maxVolts));
-}
 
 public Command setShoulderAngle(double targetDegrees) {
     return runOnce(()-> setShoulderTargetAngleDegrees(targetDegrees));
@@ -90,7 +86,7 @@ public Command carryBall() {
 
 @Override
 public void periodic() {
-    double currentAngle = returnShoulderAngle();
+    double currentAngle = getShoulderAngleRot();
 
     /** calculating the gap between current and target using PID! */
     double PIDOutputVolts = mPidController.calculate(currentAngle, targetAngle);

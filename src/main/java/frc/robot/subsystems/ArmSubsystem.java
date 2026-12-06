@@ -40,7 +40,7 @@ public class ArmSubsystem extends SubsystemBase{
         mArmPivot.getConfigurator().apply(ArmConfiguration);
 
         mPidController.setTolerance(Constants.ArmPivotConstants.ANGLE_TOLERANCE);
-        mPidController.reset(returnArmAngle());}
+        mPidController.reset(getArmAngleRot());}
 
 
  /** set the target angle, make sure its within limits so it's within bounds of max/min angle
@@ -52,7 +52,7 @@ public void setArmTargetAngleRadians(double targetDegrees) {
     Math.min(Constants.ArmPivotConstants.MAX_ANGLE_RADIANS, targetRad));
   }
 
-public double returnArmAngle() {
+public double getArmAngleRot() {
     /** get the current rotations, convert to angle, then convert to radians */
     double currentRotations = mArmPivot.getPosition().getValueAsDouble();
     double currentAngle =  currentRotations/Constants.ArmPivotConstants.ROTATION_PER_ANGLE;
@@ -63,10 +63,6 @@ public TalonFX returnArm()
 
 public boolean atTargetAngle() {
     return mPidController.atGoal();}
-
-private double clampVoltage (double volts, double maxVolts) {
-    return Math.max(-maxVolts, Math.min(volts, maxVolts));
-}
 
 public Command setArmAngle(double targetDegrees) {
     return runOnce(()-> setArmTargetAngleRadians(targetDegrees));
@@ -91,7 +87,7 @@ public Command carryBall() {
 
 @Override
 public void periodic() {
-    double currentAngle = returnArmAngle();
+    double currentAngle = getArmAngleRot();
 
     /** calculating the gap between current and target using PID! */
     double PIDOutputVolts = mPidController.calculate(currentAngle, targetAngle);
