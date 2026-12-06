@@ -4,68 +4,74 @@ import com.ctre.phoenix6.configs.TalonFXConfiguration;
 import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.NeutralModeValue;
 
-import edu.wpi.first.math.controller.ArmFeedforward;
-import edu.wpi.first.math.controller.ProfiledPIDController;
-import edu.wpi.first.math.trajectory.TrapezoidProfile;
+import com.ctre.phoenix6.signals.GravityTypeValue;
+import com.ctre.phoenix6.controls.PositionVoltage;
+
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.Constants;
 
-/** OH MY DAYS DO NOT FORGET THAT EVERYTHING IS IN RADIANS!!
- * assume that 0 radians = horiztonal for encoder, but if shifted then need offset by pi/2 or something */
-
 public class ArmSubsystem extends SubsystemBase{
     private final TalonFX mArmPivot = new TalonFX(Constants.ArmPivotConstants.K_ARM);
     
-    private final TrapezoidProfile.Constraints mConstraints = new TrapezoidProfile.Constraints(Constants.ArmPivotConstants.MAX_VELOCITY, 
-    Constants.ArmPivotConstants.MAX_ACCELERATION);
-    private final ProfiledPIDController mPidController = new ProfiledPIDController(Constants.ArmPivotConstants.KP, 
-    Constants.ArmPivotConstants.KI, Constants.ArmPivotConstants.KD, mConstraints);
-
-    private final ArmFeedforward mArmFeedforward = new ArmFeedforward(Constants.ArmPivotConstants.KS, 
-    Constants.ArmPivotConstants.KG, Constants.ArmPivotConstants.KV, Constants.ArmPivotConstants.KA);
-    
     private double targetAngle = 0;
+    private final PositionVoltage mrequest = new PositionVoltage(0).withSlot(0);
 
     public ArmSubsystem() {
         
         TalonFXConfiguration ArmConfiguration = new TalonFXConfiguration();
-       
+        ArmConfiguration.Feedback.SensorToMechanismRatio = Constants.ArmPivotConstants.GEAR_RATIO;
         /** the pivot needs brake -> when stopped, will stay in place rather than fall down */
         ArmConfiguration.MotorOutput.NeutralMode = NeutralModeValue.Brake;
 
-        /** voltage limits idk */
+        /** tuned PID constants */
     
+        ArmConfiguration.Slot0.kP = Constants.ArmPivotConstants.KP;
+        ArmConfiguration.Slot0.kI = Constants.ArmPivotConstants.KI;
+        ArmConfiguration.Slot0.kD = Constants.ArmPivotConstants.KD;
+
+        ArmConfiguration.Slot0.kS = Constants.ArmPivotConstants.KS;
+        ArmConfiguration.Slot0.kG = Constants.ArmPivotConstants.KG;
+        ArmConfiguration.Slot0.GravityType = GravityTypeValue.Arm_Cosine;
+
+
         /** apply configuration settings */
         mArmPivot.getConfigurator().apply(ArmConfiguration);
 
-        mPidController.setTolerance(Constants.ArmPivotConstants.ANGLE_TOLERANCE);
-        mPidController.reset(getArmAngleRot());}
+        double initialPositionRot = mArmPivot.getPosition().getValueAsDouble();
+        mArmPivot.setControl(mrequest.withPosition(initialPositionRad));
+}
 
 
  /** set the target angle, make sure its within limits so it's within bounds of max/min angle
   * if outside of bounds, it'll just set at max or min depending on how off target is*/
 
-public void setArmTargetAngleRadians(double targetDegrees) {
-    double targetRad = Math.toRadians(targetDegrees);
-    this.targetAngle = Math.max(Constants.ArmPivotConstants.MIN_ANGLE_RADIANS,
-    Math.min(Constants.ArmPivotConstants.MAX_ANGLE_RADIANS, targetRad));
-    return runOnce(()-> calculateArmTargetAngleRadians(targetDegrees));
+public void setArmTargetAngleRot(double targetDegrees) {
+    double targetDegClamped = Math.max(Constants.ArmPivotConstants.MIN_ANGLE,
+    Math.min(Constants.ArmPivotConstants.MAX_ANGLE, targetDegrees));
+    double targetRot = targetDegClamped / 360.0;
+    mArmPivot.setControl(mrequest.withPosition(targetRot));
   }
 
 public double getArmAngleRot() {
-    /** get the current rotations, convert to angle, then convert to radians */
-    double currentRotations = mArmPivot.getPosition().getValueAsDouble();
-    double currentAngle =  currentRotations/Constants.ArmPivotConstants.ROTATION_PER_ANGLE;
-    return Math.toRadians(currentAngle)* (2.0 * Math.PI);}
+        return mArmPivot.getPosition().getValueAsDouble();
+}
 
 public TalonFX returnArm()
     {return mArmPivot;}
 
-public boolean atTargetAngle() {
-    return mPidController.atGoal();}
+public boolean atTargetAngle(double targetDegrees) {
+        double currentRot = getArmAngleRot();
+        double targetRot = targetDegrees / 360.0;
+        double toleranceRot = Constants.ArmPivotConstants.ANGLE_TOLERANCE / 360.0;
+        return Math.abs(currentRot - targetRot) < toleranceRot;
+}
 
-/** all intake, outtake, and carry commands */
+public Command setArmAngle(double targetDegrees) {
+        return runOnce(() -> setArmTargetAngleRot(targetDegrees));
+    }
+
+/** COMMAND FACTORIES! all intake, outtake, and carry commands*/
 public Command intakeBall() {
     return setArmAngle(Constants.PresetConstants.ARM_INTAKE_ANGLE);
 }
@@ -84,6 +90,5 @@ public Command carryBall() {
 
 @Override
 public void periodic() {
-    double currentAngle = getArmAngleRot();
 }
 }

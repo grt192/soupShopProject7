@@ -28,8 +28,6 @@ public final class Constants {
       public static final double KD = 1;
       public static final double KS = 1;
       public static final double KG = 1;
-      public static final double KV = 1;
-      public static final double KA = 1;
 
       public static final double MAX_ACCELERATION = 1;
       public static final double MAX_VELOCITY = 1;
@@ -41,6 +39,9 @@ public final class Constants {
 
       public static final double MIN_ANGLE_RADIANS = Math.toRadians(MIN_ANGLE);
       public static final double MAX_ANGLE_RADIANS = Math.toRadians(MAX_ANGLE);
+
+      public static final double GEAR_RATIO = 1;
+
 
     }
   public static class ArmPivotConstants {
@@ -55,9 +56,7 @@ public final class Constants {
       public static final double KD = 1;
       public static final double KS = 1;
       public static final double KG = 1;
-      public static final double KV = 1;
-      public static final double KA = 1;
-
+      
       public static final double MAX_ACCELERATION = 1;
       public static final double MAX_VELOCITY = 1;
 
@@ -68,6 +67,9 @@ public final class Constants {
 
       public static final double MIN_ANGLE_RADIANS = Math.toRadians(MIN_ANGLE);
       public static final double MAX_ANGLE_RADIANS = Math.toRadians(MAX_ANGLE);
+
+       public static final double GEAR_RATIO = 1;
+
 
   }
   

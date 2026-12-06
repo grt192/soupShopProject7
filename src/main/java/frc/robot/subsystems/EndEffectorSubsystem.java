@@ -17,13 +17,7 @@ public class EndEffectorSubsystem extends SubsystemBase {
      public EndEffectorSubsystem() {
         /** configure motors*/
         TalonFXConfiguration configuration = new TalonFXConfiguration();
-        
-        configuration.Slot0.kS = Constants.EndEffectorConstants.KS;
-        configuration.Slot0.kV = Constants.EndEffectorConstants.KV;
-        configuration.Slot0.kP = Constants.EndEffectorConstants.KP;
-        configuration.Slot0.kI = Constants.EndEffectorConstants.KI;
-        configuration.Slot0.kD = Constants.EndEffectorConstants.KD;
-
+      
         /** apply configuation, set the brake (EF stops) as neutral (0V behavior) */
         mEndEffector.setNeutralMode(NeutralModeValue.Brake);
         mEndEffector.getConfigurator().apply(configuration);
