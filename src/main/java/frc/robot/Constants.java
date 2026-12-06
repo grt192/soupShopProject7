@@ -4,14 +4,6 @@
 
 package frc.robot;
 
-/**
- * The Constants class provides a convenient place for teams to hold robot-wide numerical or boolean
- * constants. This class should not be used for any other purpose. All constants should be declared
- * globally (i.e. public static). Do not put anything functional in this class.
- *
- * <p>It is advised to statically import this class (or one of its inner classes) wherever the
- * constants are needed, to reduce verbosity.
- */
 public final class Constants {
   public static class OperatorConstants {
     public static final int K_DRIVER_CONTROLLER_PORT = 0;
@@ -19,8 +11,6 @@ public final class Constants {
   public static class ShoulderPivotConstants {
 
       public static final int K_SHOULDER = 3;
-
-      public static final double ROTATION_PER_ANGLE = 1;
       public static final double ANGLE_TOLERANCE = 1;
 
       public static final double KP = 1;
@@ -29,16 +19,8 @@ public final class Constants {
       public static final double KS = 1;
       public static final double KG = 1;
 
-      public static final double MAX_ACCELERATION = 1;
-      public static final double MAX_VELOCITY = 1;
-
       public static final double MAX_ANGLE = 1;
       public static final double MIN_ANGLE = 1;
-
-      public static final double NOMINAL_VOLTAGE = 1;
-
-      public static final double MIN_ANGLE_RADIANS = Math.toRadians(MIN_ANGLE);
-      public static final double MAX_ANGLE_RADIANS = Math.toRadians(MAX_ANGLE);
 
       public static final double GEAR_RATIO = 1;
 
@@ -47,8 +29,6 @@ public final class Constants {
   public static class ArmPivotConstants {
 
       public static final int K_ARM = 2;
-
-      public static final double ROTATION_PER_ANGLE = 1;
       public static final double ANGLE_TOLERANCE = 1;
 
       public static final double KP = 1;
@@ -56,17 +36,9 @@ public final class Constants {
       public static final double KD = 1;
       public static final double KS = 1;
       public static final double KG = 1;
-      
-      public static final double MAX_ACCELERATION = 1;
-      public static final double MAX_VELOCITY = 1;
 
       public static final double MAX_ANGLE = 1;
       public static final double MIN_ANGLE = 1;
-
-      public static final double NOMINAL_VOLTAGE = 1;
-
-      public static final double MIN_ANGLE_RADIANS = Math.toRadians(MIN_ANGLE);
-      public static final double MAX_ANGLE_RADIANS = Math.toRadians(MAX_ANGLE);
 
        public static final double GEAR_RATIO = 1;
 
