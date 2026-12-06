@@ -55,7 +55,7 @@ public double getShoulderAngleRot() {
     /** get the current rotations, convert to angle, then convert to radians */
     double currentrotations = mShoulderPivot.getPosition().getValueAsDouble();
     double currentangle =  currentrotations/Constants.ShoulderPivotConstants.ROTATION_PER_ANGLE;
-    return Math.toRadians(currentangle);}
+    return Math.toRadians(currentangle)* (2.0 * Math.PI);}
 
 public TalonFX returnShoulder()
     {return mShoulderPivot;}
@@ -87,16 +87,5 @@ public Command carryBall() {
 @Override
 public void periodic() {
     double currentAngle = getShoulderAngleRot();
-
-    /** calculating the gap between current and target using PID! */
-    double PIDOutputVolts = mPidController.calculate(currentAngle, targetAngle);
-    /** the current step of trapezoid tbh im graspin at straws here! */
-    TrapezoidProfile.State state = mPidController.getSetpoint();
-    /** calculates the feedforward velocity needed to bridge the gap given the gravity, etc.*/
-    double outputVolts = mShoulderFeedforward.calculate(state.position, state.velocity);
-    /** 
-     * clamp to remain within bounds of 12.5? volts */
-    double totalVolts = clampVoltage(outputVolts + PIDOutputVolts, Constants.ShoulderPivotConstants.NOMINAL_VOLTAGE);
-    mShoulderPivot.setVoltage(totalVolts);
 }
 }

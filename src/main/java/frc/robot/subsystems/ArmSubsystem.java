@@ -56,7 +56,7 @@ public double getArmAngleRot() {
     /** get the current rotations, convert to angle, then convert to radians */
     double currentRotations = mArmPivot.getPosition().getValueAsDouble();
     double currentAngle =  currentRotations/Constants.ArmPivotConstants.ROTATION_PER_ANGLE;
-    return Math.toRadians(currentAngle);}
+    return Math.toRadians(currentAngle)* (2.0 * Math.PI);}
 
 public TalonFX returnArm()
     {return mArmPivot;}
@@ -88,16 +88,5 @@ public Command carryBall() {
 @Override
 public void periodic() {
     double currentAngle = getArmAngleRot();
-
-    /** calculating the gap between current and target using PID! */
-    double PIDOutputVolts = mPidController.calculate(currentAngle, targetAngle);
-    /** the current step of trapezoid tbh im graspin at straws here! */
-    TrapezoidProfile.State state = mPidController.getSetpoint();
-    /** calculates the feedforward velocity needed to bridge the gap given the gravity, etc.*/
-    double outputVolts = mArmFeedforward.calculate(state.position, state.velocity);
-    /** 
-     * clamp to remain within bounds of 12.5? volts */
-    double totalVolts = clampVoltage(outputVolts + PIDOutputVolts, Constants.ArmPivotConstants.NOMINAL_VOLTAGE);
-    mArmPivot.setVoltage(totalVolts);
 }
 }
