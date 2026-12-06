@@ -50,6 +50,7 @@ public void setArmTargetAngleRadians(double targetDegrees) {
     double targetRad = Math.toRadians(targetDegrees);
     this.targetAngle = Math.max(Constants.ArmPivotConstants.MIN_ANGLE_RADIANS,
     Math.min(Constants.ArmPivotConstants.MAX_ANGLE_RADIANS, targetRad));
+    return runOnce(()-> calculateArmTargetAngleRadians(targetDegrees));
   }
 
 public double getArmAngleRot() {
@@ -63,10 +64,6 @@ public TalonFX returnArm()
 
 public boolean atTargetAngle() {
     return mPidController.atGoal();}
-
-public Command setArmAngle(double targetDegrees) {
-    return runOnce(()-> setArmTargetAngleRadians(targetDegrees));
-}
 
 /** all intake, outtake, and carry commands */
 public Command intakeBall() {

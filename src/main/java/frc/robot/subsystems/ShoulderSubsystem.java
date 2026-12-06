@@ -49,6 +49,7 @@ public void setShoulderTargetAngleDegrees(double targetDegrees) {
     double targetRad = Math.toRadians(targetDegrees);
     this.targetAngle = Math.max(Constants.ShoulderPivotConstants.MIN_ANGLE,
     Math.min(Constants.ShoulderPivotConstants.MAX_ANGLE, targetRad));
+    return runOnce(()-> calculateShoulderTargetAngleDegrees(targetDegrees));
   }
 
 public double getShoulderAngleRot() {
@@ -62,10 +63,6 @@ public TalonFX returnShoulder()
 
 public boolean atTargetAngle() {
     return mPidController.atGoal();}
-
-public Command setShoulderAngle(double targetDegrees) {
-    return runOnce(()-> setShoulderTargetAngleDegrees(targetDegrees));
-}
 
 /** all intake, outtake, and carry commands */
 public Command intakeBall() {
